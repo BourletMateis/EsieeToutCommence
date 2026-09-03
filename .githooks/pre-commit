@@ -1,0 +1,36 @@
+#!/bin/sh
+# Garde-fou avant commit. Contournement ponctuel : git commit --no-verify
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+# 1. Aucun secret ne part au commit — en premier, quel que soit le contenu.
+SECRETS=$(git diff --cached --name-only --diff-filter=ACM \
+  | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$|(^|/)id_(rsa|ed25519)$' || true)
+if [ -n "$SECRETS" ]; then
+  echo "✗ Fichier sensible mis en scène :"
+  echo "$SECRETS" | sed 's/^/    /'
+  echo "  Retire-le : git restore --staged <fichier>"
+  exit 1
+fi
+
+# 2. Typecheck, si le projet est en TypeScript.
+STAGED_TS=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ts|tsx)$' || true)
+if [ -n "$STAGED_TS" ] && [ -f "tsconfig.json" ]; then
+  echo "→ pre-commit : typecheck"
+  if ! npx --no-install tsc --noEmit; then
+    echo "✗ Le typecheck échoue."
+    exit 1
+  fi
+fi
+
+# 3. Tests unitaires — vitest tourne sans base ni service externe (~1 s).
+#    Les tests E2E Playwright sont volontairement exclus : ils exigent un serveur.
+if [ -n "$STAGED_TS" ] && [ -f "vitest.config.ts" ]; then
+  echo "→ pre-commit : tests unitaires"
+  if ! npx --no-install vitest run --silent; then
+    echo "✗ Des tests unitaires échouent."
+    exit 1
+  fi
+fi
+
+echo "✓ pre-commit OK"
