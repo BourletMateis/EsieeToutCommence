@@ -6,7 +6,9 @@
 
 @theme inline {
     --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.04), 0 4px 16px -2px rgb(0 0 0 / 0.06);
-    --font-heading: var(--font-sans);
+    /* Cabinet Grotesk est charge dans layout.tsx et sert de police d'affichage.
+       Repli sur Outfit puis sur la sans-serif systeme. */
+    --font-heading: "Cabinet Grotesk", var(--font-sans), ui-sans-serif, system-ui, sans-serif;
     --font-sans: var(--font-sans);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -149,4 +151,28 @@ main::-webkit-scrollbar {
   html {
     @apply font-sans;
     }
+}
+
+/* Apparition au defilement de la page de presentation.
+   Le contenu est visible par defaut: l'animation ne se declenche que si le
+   navigateur supporte les timelines de scroll, et jamais en mouvement reduit. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    @keyframes landing-reveal {
+      from {
+        opacity: 0;
+        transform: translateY(1rem);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .landing-reveal {
+      animation: landing-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 26%;
+    }
+  }
 }
