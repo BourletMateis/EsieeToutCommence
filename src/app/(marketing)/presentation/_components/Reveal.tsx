@@ -1,8 +1,10 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 type RevealProps = {
   children: ReactNode;
   className?: string;
+  id?: string;
+  style?: CSSProperties;
 };
 
 /**
@@ -15,8 +17,10 @@ type RevealProps = {
  * n'avait pas tourne, ce qui le rendait absent des captures et des rendus
  * sans JavaScript. Aucun composant client n'est necessaire ici.
  */
-export function Reveal({ children, className }: RevealProps) {
+export function Reveal({ children, className, id, style }: RevealProps) {
   return (
-    <div className={`landing-reveal ${className ?? ""}`}>{children}</div>
+    <div id={id} className={`landing-reveal ${className ?? ""}`} style={style}>
+      {children}
+    </div>
   );
 }
