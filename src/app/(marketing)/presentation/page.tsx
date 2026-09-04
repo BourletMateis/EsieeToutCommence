@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 
 import { LandingNav } from "./_components/LandingNav";
 import { Reveal } from "./_components/Reveal";
+import { ApercuEmargement } from "./_components/ApercuEmargement";
 
 export const metadata: Metadata = {
   title: "EsieeToutCommence, la plateforme de gestion scolaire",
@@ -22,67 +23,84 @@ const PORTEE = [
   { valeur: 43, libelle: "permissions" },
 ];
 
-/* Les douze modules de src/modules, regroupes par usage. */
+/* Les douze modules de src/modules, regroupes par usage. Chaque ligne d'usage
+   reprend les descriptions du catalogue de permissions (migrations). */
 const FAMILLES_MODULES = [
   {
     titre: "Pédagogie et présences",
     resume: "Le quotidien des cours, de l'appel à la note.",
-    modules: ["Pédagogie", "Émargement", "Planning", "Projets"],
+    modules: [
+      ["Pédagogie", "Classes, supports de cours, saisie et consultation des notes."],
+      ["Émargement", "Session QR, pointage nominatif, rapport par session."],
+      ["Planning", "Emploi du temps généré à partir des disponibilités."],
+      ["Projets", "Groupes, rétrospectives et soutenances."],
+    ],
   },
   {
     titre: "Vie de l'école",
     resume: "Ce qui circule entre les équipes et les élèves.",
-    modules: ["Actualités", "Communication", "Documents", "Support"],
+    modules: [
+      ["Actualités", "Annonces de l'établissement, publiées par les équipes."],
+      ["Communication", "Canaux d'équipe, messagerie avec les parents."],
+      ["Documents", "Dépôt et partage de fichiers, accès par profil."],
+      ["Support", "Tickets, suivi et réponses par le secrétariat."],
+    ],
   },
   {
     titre: "Alternance et familles",
     resume: "Les partenaires extérieurs, avec un accès borné.",
-    modules: ["Carrière et alternance", "Espace parent"],
+    modules: [
+      ["Carrière et alternance", "Livret validé par le tuteur, suivi tripartite, offres et événements."],
+      ["Espace parent", "Présences et notes de l'enfant, messagerie avec l'école."],
+    ],
   },
   {
     titre: "Administration",
     resume: "Les comptes, les droits et les sessions.",
-    modules: ["Administration", "Accès et sessions"],
+    modules: [
+      ["Administration", "Comptes, classes, configuration de l'établissement."],
+      ["Accès et sessions", "Permissions par profil ou par personne, sessions actives."],
+    ],
   },
 ];
 
-/* Libelles issus de ROLE_LABELS. Couleurs identiques aux acces rapides
-   de la page de connexion. */
+/* Libelles issus de ROLE_LABELS. Perimetre lu dans la matrice roles/modules
+   de la migration permissions_system (et init_module_documents). */
 const PROFILS = [
   {
     role: "Élève",
-    pastille: "bg-[#89aae6]/15 text-[#3685b5] border-[#89aae6]/30",
-    resume: "Sa scolarité, ses notes, son émargement.",
+    acces:
+      "Ses cours, ses notes et ses supports, l'émargement, les projets, les actualités, l'annuaire et le support.",
   },
   {
     role: "Professeur",
-    pastille: "bg-[#ac80a0]/15 text-[#ac80a0] border-[#ac80a0]/30",
-    resume: "Ses classes, l'appel, la saisie des notes.",
+    acces:
+      "Ses classes en saisie: appel, notes, supports de cours, projets. Plus les actualités, l'annuaire et le support.",
   },
   {
     role: "Responsable pédagogique",
-    pastille: "bg-purple-50 text-purple-700 border-purple-200",
-    resume: "Toute la pédagogie d'une promotion.",
+    acces:
+      "Toute la pédagogie de la promotion, le planning, les documents, le canal d'équipe et le suivi des alternants.",
   },
   {
     role: "Secrétariat",
-    pastille: "bg-amber-50 text-amber-700 border-amber-200",
-    resume: "Les tickets, les documents, la vie de l'école.",
+    acces:
+      "L'émargement, les classes, l'annuaire, les actualités, les offres et événements, le canal d'équipe, les tickets.",
   },
   {
     role: "Direction",
-    pastille: "bg-[#0471a6]/10 text-[#0471a6] border-[#0471a6]/30",
-    resume: "Les comptes, les droits, le planning.",
+    acces:
+      "Tous les modules, plus la gestion des comptes, des permissions et des sessions.",
   },
   {
     role: "Tuteur professionnel",
-    pastille: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    resume: "Le livret de son apprenti. Rien d'autre.",
+    acces:
+      "Le livret d'alternance de son apprenti, les offres et événements, les actualités et le support. Rien d'autre.",
   },
   {
     role: "Parent d'élève",
-    pastille: "bg-slate-100 text-slate-700 border-slate-200",
-    resume: "La scolarité de son enfant, la messagerie.",
+    acces:
+      "Les présences et les notes de son enfant, la messagerie avec l'école et le support.",
   },
 ];
 
@@ -223,8 +241,9 @@ export default function PresentationPage() {
           </dl>
         </Reveal>
 
-        {/* Emargement: carte sombre, texte a gauche, photo a droite. Les etapes
-            apparaissent l'une apres l'autre, dans l'ordre du deroulement. */}
+        {/* Emargement: carte sombre, texte a gauche, apercu du module a droite
+            (QR reel et rapport de session, composes depuis les ecrans du
+            dashboard). Les etapes apparaissent dans l'ordre du deroulement. */}
         <Reveal
           id="emargement"
           className="grid scroll-mt-28 overflow-hidden rounded-[28px] bg-[#0F172A] lg:grid-cols-2"
@@ -260,19 +279,11 @@ export default function PresentationPage() {
               ))}
             </ol>
           </div>
-          <div className="relative min-h-[320px] md:min-h-[440px] lg:min-h-0">
-            <Image
-              src="/landing/emargement.jpg"
-              alt="Un étudiant présente son téléphone devant un écran d'émargement mural"
-              fill
-              sizes="(max-width: 1024px) 100vw, 700px"
-              className="object-cover object-[60%_50%]"
-            />
-          </div>
+          <ApercuEmargement />
         </Reveal>
 
-        {/* Modules: quatre familles, en texte, sans icone. Le filet passe a
-            l'accent au survol, la liste apparait en cascade. */}
+        {/* Modules: quatre familles sur deux colonnes, chaque module avec une
+            ligne d'usage. Le filet passe a l'accent au survol. */}
         <Reveal id="modules" className="scroll-mt-28 py-24 md:py-32">
           <div className="max-w-[720px]">
             <h2 className="font-heading text-[34px] leading-[1.05] font-bold tracking-[-0.02em] text-balance text-[#1E293B] md:text-[52px]">
@@ -283,31 +294,41 @@ export default function PresentationPage() {
               autorisés pour le profil connecté.
             </p>
           </div>
-          <div className="mt-14 grid gap-x-8 gap-y-12 sm:grid-cols-2 md:mt-20 lg:grid-cols-4">
+          <div className="mt-14 grid gap-x-12 gap-y-14 md:mt-20 lg:grid-cols-2 lg:gap-x-16">
             {FAMILLES_MODULES.map((famille, index) => (
               <Reveal
                 key={famille.titre}
                 index={index}
-                className="group border-t border-[#CBD5E1] pt-5 transition-colors duration-300 hover:border-[#00A3E0]"
+                className="border-t border-[#CBD5E1] pt-6 transition-colors duration-300 hover:border-[#00A3E0]"
               >
-                <h3 className="font-heading text-[20px] leading-tight font-bold tracking-tight text-[#1E293B]">
-                  {famille.titre}
-                </h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-[#6b7a90]">
-                  {famille.resume}
-                </p>
-                <ul className="mt-6 flex flex-col gap-2 text-[15px] font-semibold text-[#1E293B]">
-                  {famille.modules.map((module) => (
-                    <li key={module}>{module}</li>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                  <h3 className="font-heading text-[24px] leading-tight font-bold tracking-tight text-[#1E293B]">
+                    {famille.titre}
+                  </h3>
+                  <p className="text-[14px] text-[#6b7a90]">{famille.resume}</p>
+                </div>
+                <dl className="mt-6 border-t border-[#E2E8F0]">
+                  {famille.modules.map(([module, usage]) => (
+                    <div
+                      key={module}
+                      className="grid gap-y-1 border-b border-[#E2E8F0] py-4 sm:grid-cols-[200px_1fr] sm:gap-x-6"
+                    >
+                      <dt className="text-[15px] font-semibold text-[#1E293B]">
+                        {module}
+                      </dt>
+                      <dd className="text-[14px] leading-relaxed text-[#6b7a90]">
+                        {usage}
+                      </dd>
+                    </div>
                   ))}
-                </ul>
+                </dl>
               </Reveal>
             ))}
           </div>
         </Reveal>
 
-        {/* Profils: carte blanche, les sept roles avec leurs couleurs du login,
-            et les trois garanties qui rendent la promesse verifiable. */}
+        {/* Profils: carte blanche, les trois garanties a gauche et, a droite,
+            les sept profils avec leur perimetre reel, en lignes. */}
         <Reveal
           id="profils"
           className="grid scroll-mt-28 gap-10 rounded-[28px] border border-[#E2E8F0] bg-white p-8 md:p-12 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:p-16"
@@ -337,20 +358,22 @@ export default function PresentationPage() {
               ))}
             </dl>
           </div>
-          <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
+          <dl className="border-t border-[#E2E8F0] lg:self-start">
             {PROFILS.map((profil, index) => (
-              <Reveal as="li" key={profil.role} index={index}>
-                <span
-                  className={`inline-flex h-8 items-center rounded-lg border px-3 text-[13px] font-semibold ${profil.pastille}`}
-                >
+              <Reveal
+                key={profil.role}
+                index={index}
+                className="grid gap-y-1 border-b border-[#E2E8F0] py-5 sm:grid-cols-[220px_1fr] sm:gap-x-8"
+              >
+                <dt className="font-heading text-[17px] leading-tight font-bold tracking-tight text-[#1E293B]">
                   {profil.role}
-                </span>
-                <p className="mt-2.5 text-[14px] leading-relaxed text-[#6b7a90]">
-                  {profil.resume}
-                </p>
+                </dt>
+                <dd className="text-[14px] leading-relaxed text-[#6b7a90]">
+                  {profil.acces}
+                </dd>
               </Reveal>
             ))}
-          </ul>
+          </dl>
         </Reveal>
 
         {/* Etablissements: trois cas d'usage en lignes, le nom en grand a
