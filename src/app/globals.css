@@ -153,11 +153,82 @@ main::-webkit-scrollbar {
     }
 }
 
+/* Compteur des chiffres cles de la page de presentation: `--n` est un entier
+   animable, interpole par le scroll dans le bloc ci-dessous. */
+@property --n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
 /* Apparition au defilement de la page de presentation.
    Le contenu est visible par defaut: l'animation ne se declenche que si le
-   navigateur supporte les timelines de scroll, et jamais en mouvement reduit. */
+   navigateur supporte les timelines de scroll, et jamais en mouvement reduit.
+   `--i` decale la plage de chaque element pour une cascade au sein d'une
+   meme section (etapes, familles de modules, profils). */
 @media (prefers-reduced-motion: no-preference) {
+  @keyframes landing-enter {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes landing-enter-media {
+    from {
+      opacity: 0;
+      transform: translateY(24px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* Entree du hero au chargement: titre, texte, boutons puis photo. */
+  .landing-enter {
+    animation: landing-enter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+
+  .landing-enter-media {
+    animation: landing-enter-media 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: 360ms;
+  }
+
   @supports (animation-timeline: view()) {
+    /* Compteur: le nombre reel reste dans le DOM (masque visuellement) et
+       la valeur animee est affichee par le pseudo-element. */
+    @keyframes landing-count {
+      from {
+        --n: 0;
+      }
+    }
+
+    .landing-count {
+      counter-reset: n var(--n);
+      animation: landing-count linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 40%;
+    }
+
+    .landing-count::after {
+      content: counter(n);
+    }
+
+    .landing-count > .landing-count-value {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
     @keyframes landing-reveal {
       from {
         opacity: 0;
@@ -172,7 +243,8 @@ main::-webkit-scrollbar {
     .landing-reveal {
       animation: landing-reveal linear both;
       animation-timeline: view();
-      animation-range: entry 5% cover 26%;
+      animation-range-start: entry calc(5% + var(--i, 0) * 4%);
+      animation-range-end: cover calc(26% + var(--i, 0) * 4%);
     }
   }
 }
