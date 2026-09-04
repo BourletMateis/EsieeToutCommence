@@ -2,11 +2,26 @@ import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  Briefcase,
+  CalendarDays,
+  FolderKanban,
+  FolderOpen,
+  GraduationCap,
+  KeyRound,
+  LifeBuoy,
+  MessageSquare,
+  Newspaper,
+  QrCode,
+  UserRound,
+  Users,
+} from "lucide-react";
 
 import { LandingNav } from "./_components/LandingNav";
 import { Reveal } from "./_components/Reveal";
 import { ApercuEmargement } from "./_components/ApercuEmargement";
+import { ApercuProfils } from "./_components/ApercuProfils";
 
 export const metadata: Metadata = {
   title: "EsieeToutCommence, la plateforme de gestion scolaire",
@@ -23,102 +38,59 @@ const PORTEE = [
   { valeur: 43, libelle: "permissions" },
 ];
 
-/* Les douze modules de src/modules, regroupes par usage. Chaque ligne d'usage
-   reprend les descriptions du catalogue de permissions (migrations). */
+/* Les douze modules de src/modules, regroupes par usage, avec les icones du
+   menu du tableau de bord (DashboardSidebar). */
 const FAMILLES_MODULES = [
   {
     titre: "Pédagogie et présences",
-    resume: "Le quotidien des cours, de l'appel à la note.",
+    resume: "De l'appel à la note.",
     modules: [
-      ["Pédagogie", "Classes, supports de cours, saisie et consultation des notes."],
-      ["Émargement", "Session QR, pointage nominatif, rapport par session."],
-      ["Planning", "Emploi du temps généré à partir des disponibilités."],
-      ["Projets", "Groupes, rétrospectives et soutenances."],
+      { nom: "Pédagogie", icone: GraduationCap },
+      { nom: "Émargement", icone: QrCode },
+      { nom: "Planning", icone: CalendarDays },
+      { nom: "Projets", icone: FolderKanban },
     ],
   },
   {
     titre: "Vie de l'école",
-    resume: "Ce qui circule entre les équipes et les élèves.",
+    resume: "Ce qui circule entre les équipes.",
     modules: [
-      ["Actualités", "Annonces de l'établissement, publiées par les équipes."],
-      ["Communication", "Canaux d'équipe, messagerie avec les parents."],
-      ["Documents", "Dépôt et partage de fichiers, accès par profil."],
-      ["Support", "Tickets, suivi et réponses par le secrétariat."],
+      { nom: "Actualités", icone: Newspaper },
+      { nom: "Communication", icone: MessageSquare },
+      { nom: "Documents", icone: FolderOpen },
+      { nom: "Support", icone: LifeBuoy },
     ],
   },
   {
     titre: "Alternance et familles",
-    resume: "Les partenaires extérieurs, avec un accès borné.",
+    resume: "Les partenaires extérieurs, sans plus.",
     modules: [
-      ["Carrière et alternance", "Livret validé par le tuteur, suivi tripartite, offres et événements."],
-      ["Espace parent", "Présences et notes de l'enfant, messagerie avec l'école."],
+      { nom: "Carrière et alternance", icone: Briefcase },
+      { nom: "Espace parent", icone: UserRound },
     ],
   },
   {
     titre: "Administration",
-    resume: "Les comptes, les droits et les sessions.",
+    resume: "Les comptes et les droits.",
     modules: [
-      ["Administration", "Comptes, classes, configuration de l'établissement."],
-      ["Accès et sessions", "Permissions par profil ou par personne, sessions actives."],
+      { nom: "Comptes et classes", icone: Users },
+      { nom: "Accès et sessions", icone: KeyRound },
     ],
-  },
-];
-
-/* Libelles issus de ROLE_LABELS. Perimetre lu dans la matrice roles/modules
-   de la migration permissions_system (et init_module_documents). */
-const PROFILS = [
-  {
-    role: "Élève",
-    acces:
-      "Ses cours, ses notes et ses supports, l'émargement, les projets, les actualités, l'annuaire et le support.",
-  },
-  {
-    role: "Professeur",
-    acces:
-      "Ses classes en saisie: appel, notes, supports de cours, projets. Plus les actualités, l'annuaire et le support.",
-  },
-  {
-    role: "Responsable pédagogique",
-    acces:
-      "Toute la pédagogie de la promotion, le planning, les documents, le canal d'équipe et le suivi des alternants.",
-  },
-  {
-    role: "Secrétariat",
-    acces:
-      "L'émargement, les classes, l'annuaire, les actualités, les offres et événements, le canal d'équipe, les tickets.",
-  },
-  {
-    role: "Direction",
-    acces:
-      "Tous les modules, plus la gestion des comptes, des permissions et des sessions.",
-  },
-  {
-    role: "Tuteur professionnel",
-    acces:
-      "Le livret d'alternance de son apprenti, les offres et événements, les actualités et le support. Rien d'autre.",
-  },
-  {
-    role: "Parent d'élève",
-    acces:
-      "Les présences et les notes de son enfant, la messagerie avec l'école et le support.",
   },
 ];
 
 const ETAPES_EMARGEMENT = [
   {
     titre: "L'intervenant ouvre la session",
-    corps:
-      "Il choisit la durée, un QR code s'affiche à l'écran de la salle et expire tout seul.",
+    corps: "Un QR code s'affiche en salle et expire tout seul.",
   },
   {
     titre: "Les élèves scannent",
-    corps:
-      "Depuis le navigateur du téléphone, sans application. Un appareil ne pointe qu'une fois par session.",
+    corps: "Depuis le téléphone, sans application. Un appareil, un pointage.",
   },
   {
     titre: "Le rapport est prêt",
-    corps:
-      "Présents, retards et absents sont nominatifs, calculés à la seconde du scan et archivés par session.",
+    corps: "Présents, retards, absents. Nominatif, archivé par session.",
   },
 ];
 
@@ -127,15 +99,15 @@ const ETAPES_EMARGEMENT = [
 const GARANTIES = [
   {
     titre: "Vérifié à chaque page",
-    corps: "Le serveur relit les droits avant d'afficher un écran. Sans droit, retour au tableau de bord.",
+    corps: "Le serveur relit les droits avant chaque écran.",
   },
   {
     titre: "Ajustable par personne",
-    corps: "Chaque profil a ses permissions par défaut. La direction peut en accorder ou en retirer une à un compte précis.",
+    corps: "La direction accorde ou retire un droit à un compte précis.",
   },
   {
     titre: "Cloisonné jusqu'en base",
-    corps: "Les règles d'accès sont aussi appliquées par la base de données, pas seulement par l'interface.",
+    corps: "Les règles d'accès sont aussi appliquées par la base de données.",
   },
 ];
 
@@ -146,19 +118,19 @@ const ETABLISSEMENTS = [
   {
     nom: "Écoles et campus",
     corps:
-      "Plusieurs classes, des professeurs partagés entre promotions. Le planning se génère à partir des disponibilités déclarées, l'appel se fait en salle.",
+      "Des professeurs partagés entre promotions. Le planning se génère à partir des disponibilités, l'appel se fait en salle.",
     modules: "Pédagogie, planning, émargement",
   },
   {
     nom: "CFA et centres d'apprentissage",
     corps:
-      "L'apprenti dépose son livret, le tuteur en entreprise le valide, le référent suit l'échange. Les trois parties partagent un même fil.",
+      "L'apprenti dépose son livret, le tuteur le valide, le référent suit. Un seul fil pour les trois.",
     modules: "Carrière et alternance, espace tripartite",
   },
   {
     nom: "Chambres consulaires et organismes de formation",
     corps:
-      "Des intervenants qui changent, des sessions courtes. Chaque session garde son rapport nominatif, consultable plus tard.",
+      "Des intervenants qui changent, des sessions courtes. Chaque session garde son rapport nominatif.",
     modules: "Émargement, documents, communication",
   },
 ];
@@ -252,9 +224,9 @@ export default function PresentationPage() {
             <h2 className="font-heading text-[34px] leading-[1.05] font-bold tracking-[-0.02em] text-balance text-white md:text-[48px]">
               L&apos;appel prend le temps d&apos;un scan.
             </h2>
-            <p className="mt-5 max-w-[42ch] text-[16px] leading-relaxed text-slate-400 md:text-[17px]">
-              Plus de feuille qui circule ni de saisie le soir. La présence est
-              enregistrée à la seconde où l&apos;élève scanne.
+            <p className="mt-5 max-w-[38ch] text-[16px] leading-relaxed text-slate-400 md:text-[17px]">
+              Plus de feuille qui circule. La présence est enregistrée à la
+              seconde du scan.
             </p>
             <ol className="mt-10 border-t border-white/10">
               {ETAPES_EMARGEMENT.map((etape, index) => (
@@ -271,7 +243,7 @@ export default function PresentationPage() {
                     <p className="text-[16px] font-semibold text-white">
                       {etape.titre}
                     </p>
-                    <p className="mt-1 max-w-[44ch] text-[14px] leading-relaxed text-slate-400">
+                    <p className="mt-1 max-w-[40ch] text-[14px] leading-relaxed text-slate-400">
                       {etape.corps}
                     </p>
                   </div>
@@ -282,94 +254,70 @@ export default function PresentationPage() {
           <ApercuEmargement />
         </Reveal>
 
-        {/* Modules: quatre familles sur deux colonnes, chaque module avec une
-            ligne d'usage. Le filet passe a l'accent au survol. */}
+        {/* Modules: quatre familles sur deux colonnes, les modules en grille
+            avec leur icone du tableau de bord. Le filet passe a l'accent au
+            survol. */}
         <Reveal id="modules" className="scroll-mt-28 py-24 md:py-32">
           <div className="max-w-[720px]">
             <h2 className="font-heading text-[34px] leading-[1.05] font-bold tracking-[-0.02em] text-balance text-[#1E293B] md:text-[52px]">
               Douze modules, activés selon les droits.
             </h2>
-            <p className="mt-5 max-w-[48ch] text-[16px] leading-relaxed font-medium text-[#6b7a90] md:text-[18px]">
-              Un seul compte. Le tableau de bord n&apos;affiche que les modules
-              autorisés pour le profil connecté.
+            <p className="mt-5 max-w-[40ch] text-[16px] leading-relaxed font-medium text-[#6b7a90] md:text-[18px]">
+              Un seul compte. Le tableau de bord n&apos;affiche que ce qui est
+              autorisé.
             </p>
           </div>
-          <div className="mt-14 grid gap-x-12 gap-y-14 md:mt-20 lg:grid-cols-2 lg:gap-x-16">
+          <div className="mt-14 grid gap-x-12 gap-y-14 md:mt-20 md:grid-cols-2 lg:gap-x-16">
             {FAMILLES_MODULES.map((famille, index) => (
               <Reveal
                 key={famille.titre}
                 index={index}
                 className="border-t border-[#CBD5E1] pt-6 transition-colors duration-300 hover:border-[#00A3E0]"
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                  <h3 className="font-heading text-[24px] leading-tight font-bold tracking-tight text-[#1E293B]">
-                    {famille.titre}
-                  </h3>
-                  <p className="text-[14px] text-[#6b7a90]">{famille.resume}</p>
-                </div>
-                <dl className="mt-6 border-t border-[#E2E8F0]">
-                  {famille.modules.map(([module, usage]) => (
-                    <div
-                      key={module}
-                      className="grid gap-y-1 border-b border-[#E2E8F0] py-4 sm:grid-cols-[200px_1fr] sm:gap-x-6"
-                    >
-                      <dt className="text-[15px] font-semibold text-[#1E293B]">
-                        {module}
-                      </dt>
-                      <dd className="text-[14px] leading-relaxed text-[#6b7a90]">
-                        {usage}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+                <h3 className="font-heading text-[24px] leading-tight font-bold tracking-tight text-[#1E293B]">
+                  {famille.titre}
+                </h3>
+                <p className="mt-1.5 text-[15px] text-[#6b7a90]">
+                  {famille.resume}
+                </p>
+                <ul className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5">
+                  {famille.modules.map((module) => {
+                    const Icone = module.icone;
+                    return (
+                      <li
+                        key={module.nom}
+                        className="flex items-center gap-3 text-[15px] font-semibold text-[#1E293B]"
+                      >
+                        <Icone
+                          className="size-5 shrink-0 text-[#00A3E0]"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        {module.nom}
+                      </li>
+                    );
+                  })}
+                </ul>
               </Reveal>
             ))}
           </div>
         </Reveal>
 
-        {/* Profils: carte blanche, les trois garanties a gauche et, a droite,
-            les sept profils avec leur perimetre reel, en lignes. */}
+        {/* Profils: carte blanche. Le visiteur choisit un profil et voit le
+            menu reel du tableau de bord. Les trois garanties en pied. */}
         <Reveal
           id="profils"
-          className="grid scroll-mt-28 gap-10 rounded-[28px] border border-[#E2E8F0] bg-white p-8 md:p-12 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:p-16"
+          className="scroll-mt-28 rounded-[28px] border border-[#E2E8F0] bg-white p-8 md:p-12 lg:p-16"
         >
-          <div>
-            <h2 className="font-heading text-[34px] leading-[1.05] font-bold tracking-[-0.02em] text-balance text-[#1E293B] md:text-[48px]">
-              Chacun voit ce qui le regarde.
-            </h2>
-            <p className="mt-5 max-w-[40ch] text-[16px] leading-relaxed font-medium text-[#6b7a90] md:text-[17px]">
-              Sept profils, des droits vérifiés côté serveur. Un tuteur
-              professionnel ne verra jamais la page du secrétariat.
-            </p>
-            <dl className="mt-10 border-t border-[#E2E8F0]">
-              {GARANTIES.map((garantie, index) => (
-                <Reveal
-                  key={garantie.titre}
-                  index={index + 1}
-                  className="border-b border-[#E2E8F0] py-5"
-                >
-                  <dt className="text-[15px] font-semibold text-[#1E293B]">
-                    {garantie.titre}
-                  </dt>
-                  <dd className="mt-1 max-w-[44ch] text-[14px] leading-relaxed text-[#6b7a90]">
-                    {garantie.corps}
-                  </dd>
-                </Reveal>
-              ))}
-            </dl>
-          </div>
-          <dl className="border-t border-[#E2E8F0] lg:self-start">
-            {PROFILS.map((profil, index) => (
-              <Reveal
-                key={profil.role}
-                index={index}
-                className="grid gap-y-1 border-b border-[#E2E8F0] py-5 sm:grid-cols-[220px_1fr] sm:gap-x-8"
-              >
-                <dt className="font-heading text-[17px] leading-tight font-bold tracking-tight text-[#1E293B]">
-                  {profil.role}
+          <ApercuProfils />
+          <dl className="mt-12 grid gap-8 border-t border-[#E2E8F0] pt-8 md:mt-16 md:grid-cols-3 md:pt-10">
+            {GARANTIES.map((garantie, index) => (
+              <Reveal key={garantie.titre} index={index}>
+                <dt className="text-[15px] font-semibold text-[#1E293B]">
+                  {garantie.titre}
                 </dt>
-                <dd className="text-[14px] leading-relaxed text-[#6b7a90]">
-                  {profil.acces}
+                <dd className="mt-1 max-w-[30ch] text-[14px] leading-relaxed text-[#6b7a90]">
+                  {garantie.corps}
                 </dd>
               </Reveal>
             ))}
@@ -383,9 +331,8 @@ export default function PresentationPage() {
             <h2 className="font-heading text-[34px] leading-[1.05] font-bold tracking-[-0.02em] text-balance text-[#1E293B] md:text-[52px]">
               Pensé pour les établissements qui forment.
             </h2>
-            <p className="mt-5 max-w-[48ch] text-[16px] leading-relaxed font-medium text-[#6b7a90] md:text-[18px]">
-              Les mêmes modules, activés différemment selon la structure.
-              Rien à installer sur les postes.
+            <p className="mt-5 max-w-[40ch] text-[16px] leading-relaxed font-medium text-[#6b7a90] md:text-[18px]">
+              Les mêmes modules, activés selon la structure. Rien à installer.
             </p>
           </div>
           <div className="mt-14 border-t border-[#CBD5E1] md:mt-20">
