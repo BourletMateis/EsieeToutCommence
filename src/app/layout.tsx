@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Outfit } from "next/font/google";
+import { Manrope, Outfit } from "next/font/google";
 import { cn } from "@/lib/utils";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-sans" });
+
+/* Police de la page de presentation, reprise de la maquette Claude Design. */
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-manrope",
+});
 
 export const metadata: Metadata = {
   title: "EsieeToutCommence",
@@ -16,7 +23,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" className={cn("font-sans", outfit.variable)}>
+    <html
+      lang="fr"
+      className={cn("font-sans", outfit.variable, manrope.variable)}
+    >
       <head>
         <link rel="preconnect" href="https://api.fontshare.com" />
         <link

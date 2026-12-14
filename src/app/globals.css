@@ -201,34 +201,6 @@ main::-webkit-scrollbar {
   }
 
   @supports (animation-timeline: view()) {
-    /* Compteur: le nombre reel reste dans le DOM (masque visuellement) et
-       la valeur animee est affichee par le pseudo-element. */
-    @keyframes landing-count {
-      from {
-        --n: 0;
-      }
-    }
-
-    .landing-count {
-      counter-reset: n var(--n);
-      animation: landing-count linear both;
-      animation-timeline: view();
-      animation-range: entry 10% cover 40%;
-    }
-
-    .landing-count::after {
-      content: counter(n);
-    }
-
-    .landing-count > .landing-count-value {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
     @keyframes landing-reveal {
       from {
         opacity: 0;
@@ -246,5 +218,77 @@ main::-webkit-scrollbar {
       animation-range-start: entry calc(5% + var(--i, 0) * 4%);
       animation-range-end: cover calc(26% + var(--i, 0) * 4%);
     }
+  }
+}
+
+/* Page de presentation, reprise de la maquette Claude Design.
+
+   Le voile du hero est un degrade horizontal: opaque a gauche pour garder le
+   titre lisible, transparent a droite pour laisser voir la photo. Sous 1100px
+   la colonne de texte occupe toute la largeur, le voile devient uniforme. */
+#hero-scrim {
+  background: linear-gradient(
+    90deg,
+    #f7fafdf7 0%,
+    #f7fafdf2 46%,
+    #f7fafd8c 64%,
+    #f7fafd00 82%
+  );
+}
+
+@media (max-width: 1099px) {
+  #hero-scrim {
+    background: #f7fafdf7;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes om-answer {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes om-panel {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes om-hero {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  #hero-copy {
+    animation: om-hero 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  #hero-visual {
+    animation: om-hero 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) 0.12s both;
+  }
+
+  .om-answer {
+    animation: om-answer 0.26s ease both;
+  }
+
+  .om-panel {
+    animation: om-panel 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) both;
   }
 }

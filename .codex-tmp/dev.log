@@ -1,0 +1,12 @@
+
+> hub-ecole@1.0.0 dev
+> next dev -p 3477
+
+▲ Next.js 16.3.4 (Turbopack)
+- Local:         http://localhost:3477
+- Network:       http://192.168.1.98:3477
+- Environments: .env.local
+✓ Ready in 492ms
+✓ Running next.config.ts took 84ms
+
+ GET /auth/login 200 in 2.4s (next.js: 2.0s, proxy.ts: 164ms, application-code: 175ms)

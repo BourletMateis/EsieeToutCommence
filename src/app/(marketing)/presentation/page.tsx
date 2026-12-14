@@ -1,401 +1,416 @@
-import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Briefcase,
-  CalendarDays,
-  FolderKanban,
-  FolderOpen,
-  GraduationCap,
-  KeyRound,
-  LifeBuoy,
-  MessageSquare,
-  Newspaper,
-  QrCode,
-  UserRound,
-  Users,
-} from "lucide-react";
 
-import { LandingNav } from "./_components/LandingNav";
+import { EnTeteLanding } from "./_components/EnTeteLanding";
+import { EcransRoles } from "./_components/EcransRoles";
+import { FaqLanding } from "./_components/FaqLanding";
 import { Reveal } from "./_components/Reveal";
-import { ApercuEmargement } from "./_components/ApercuEmargement";
-import { ApercuProfils } from "./_components/ApercuProfils";
 
 export const metadata: Metadata = {
   title: "EsieeToutCommence, la plateforme de gestion scolaire",
   description:
-    "Scolarité, pédagogie, alternance et émargement dans un seul outil. Chaque profil accède à ce qui le concerne, et rien d'autre.",
+    "Planning, notes, émargement, alternance et communication dans un seul outil. Chaque utilisateur accède uniquement à ce qui le concerne.",
 };
 
-/* Chiffres verifiables dans le depot: src/modules, src/app, ROLE_LABELS et
-   le catalogue de permissions des migrations (41 + 2 pour les documents). */
-const PORTEE = [
-  { valeur: 12, libelle: "modules métier" },
-  { valeur: 54, libelle: "écrans" },
-  { valeur: 7, libelle: "profils" },
-  { valeur: 43, libelle: "permissions" },
-];
+/* Systeme visuel repris de la maquette Claude Design:
+   - accent unique #1A5FD0, encre #0F2340, texte secondaire #3E4E68,
+   - un seul rayon (8px, soit rounded-lg) sur toute la page,
+   - alternance blanc / #F7FAFD, sans troisieme fond,
+   - police Manrope, declaree dans le layout racine. */
+const ENCRE = "text-[#0F2340]";
+const SECTION = "mx-auto max-w-[1400px] px-5 py-16 sm:px-8 sm:py-[72px]";
+const TITRE_SECTION =
+  "m-0 text-[clamp(28px,3.1vw,40px)] leading-[1.12] font-extrabold tracking-[-0.025em]";
+const PUCE =
+  "flex items-baseline gap-[9px] text-[14px] text-[#0F2340]";
+const POINT =
+  "mt-[-3px] size-[5px] flex-none rounded-lg bg-[#1A5FD0]";
 
-/* Les douze modules de src/modules, regroupes par usage, avec les icones du
-   menu du tableau de bord (DashboardSidebar). */
-const FAMILLES_MODULES = [
+const PUBLICS = [
   {
-    titre: "Pédagogie et présences",
-    resume: "De l'appel à la note.",
-    modules: [
-      { nom: "Pédagogie", icone: GraduationCap },
-      { nom: "Émargement", icone: QrCode },
-      { nom: "Planning", icone: CalendarDays },
-      { nom: "Projets", icone: FolderKanban },
+    num: "01",
+    nom: "Écoles d'enseignement supérieur",
+    texte:
+      "Promotions, semestres et jurys, du relevé de notes au conseil de classe.",
+    points: [
+      "Moyennes par promotion",
+      "Relevés et exports de jury",
+      "Projets et soutenances",
     ],
   },
   {
-    titre: "Vie de l'école",
-    resume: "Ce qui circule entre les équipes.",
-    modules: [
-      { nom: "Actualités", icone: Newspaper },
-      { nom: "Communication", icone: MessageSquare },
-      { nom: "Documents", icone: FolderOpen },
-      { nom: "Support", icone: LifeBuoy },
+    num: "02",
+    nom: "CFA et organismes de formation",
+    texte:
+      "Le rythme école et entreprise est connu du planning comme de l'assiduité.",
+    points: [
+      "Calendrier d’alternance",
+      "Tuteurs et rendus",
+      "États d'assiduité pour le financeur",
     ],
   },
   {
-    titre: "Alternance et familles",
-    resume: "Les partenaires extérieurs, sans plus.",
-    modules: [
-      { nom: "Carrière et alternance", icone: Briefcase },
-      { nom: "Espace parent", icone: UserRound },
+    num: "03",
+    nom: "Chambres consulaires",
+    texte:
+      "Plusieurs sites et plusieurs équipes administratives sur un même compte.",
+    points: ["Périmètre par site", "Droits par équipe", "Journal des accès"],
+  },
+  {
+    num: "04",
+    nom: "Établissements avec familles",
+    texte: "Les parents suivent leur enfant sans jamais voir les autres élèves.",
+    points: [
+      "Espace parent en lecture",
+      "Justification des absences",
+      "Documents et attestations",
+    ],
+  },
+];
+
+const ETAPES = [
+  {
+    quand: "Semaine 1",
+    titre: "Reprise de vos fichiers",
+    texte:
+      "Classes, cours, professeurs et élèves importés depuis vos tableurs et votre logiciel actuel.",
+    points: [
+      "Import des promotions et des cours",
+      "Planning en cours conservé tel quel",
     ],
   },
   {
-    titre: "Administration",
-    resume: "Les comptes et les droits.",
-    modules: [
-      { nom: "Comptes et classes", icone: Users },
-      { nom: "Accès et sessions", icone: KeyRound },
+    quand: "Semaine 2",
+    titre: "Comptes et droits",
+    texte:
+      "La direction crée les comptes et règle les droits de chaque profil, module par module.",
+    points: [
+      "Un rôle par compte, ajustable",
+      "Rattachement des familles et des tuteurs",
+    ],
+  },
+  {
+    quand: "Semaine 3",
+    titre: "Formation des équipes",
+    texte:
+      "Deux sessions, une pour la direction et le secrétariat, une pour les professeurs.",
+    points: [
+      "Support joignable pendant les cours",
+      "Aucune installation sur les postes",
     ],
   },
 ];
 
-const ETAPES_EMARGEMENT = [
+const COLONNES_PIED = [
   {
-    titre: "L'intervenant ouvre la session",
-    corps: "Un QR code s'affiche en salle et expire tout seul.",
+    titre: "Produit",
+    liens: [
+      { label: "Utilisateurs", href: "#acteurs" },
+      { label: "Rôles et droits", href: "/presentation/profils" },
+      { label: "Émargement", href: "#acteurs" },
+      { label: "Alternance", href: "#etablissements" },
+    ],
   },
   {
-    titre: "Les élèves scannent",
-    corps: "Depuis le téléphone, sans application. Un appareil, un pointage.",
+    titre: "Établissement",
+    liens: [
+      { label: "Demander une démo", href: "#demo" },
+      { label: "Mise en route", href: "#mise-en-route" },
+      { label: "FAQ", href: "#faq" },
+      { label: "Support", href: "#faq" },
+    ],
   },
   {
-    titre: "Le rapport est prêt",
-    corps: "Présents, retards, absents. Nominatif, archivé par session.",
-  },
-];
-
-/* Garanties lisibles dans le code: src/lib/permissions.ts, les migrations
-   (RLS, contrainte d'unicite du pointage) et src/modules/documents/actions.ts. */
-const GARANTIES = [
-  {
-    titre: "Vérifié à chaque page",
-    corps: "Le serveur relit les droits avant chaque écran.",
-  },
-  {
-    titre: "Ajustable par personne",
-    corps: "La direction accorde ou retire un droit à un compte précis.",
-  },
-  {
-    titre: "Cloisonné jusqu'en base",
-    corps: "Les règles d'accès sont aussi appliquées par la base de données.",
+    titre: "Informations",
+    liens: [
+      { label: "Mentions légales", href: "#haut" },
+      { label: "Données personnelles", href: "#haut" },
+      { label: "Accessibilité", href: "#haut" },
+      { label: "Contact", href: "#demo" },
+    ],
   },
 ];
 
-/* Cas d'usage appuyes sur des modules existants: planning genere a partir des
-   disponibilites (src/modules/planning/engine.ts), suivi tripartite et livret
-   (src/modules/career), rapport d'emargement par session. */
-const ETABLISSEMENTS = [
-  {
-    nom: "Écoles et campus",
-    corps:
-      "Des professeurs partagés entre promotions. Le planning se génère à partir des disponibilités, l'appel se fait en salle.",
-    modules: "Pédagogie, planning, émargement",
-  },
-  {
-    nom: "CFA et centres d'apprentissage",
-    corps:
-      "L'apprenti dépose son livret, le tuteur le valide, le référent suit. Un seul fil pour les trois.",
-    modules: "Carrière et alternance, espace tripartite",
-  },
-  {
-    nom: "Chambres consulaires et organismes de formation",
-    corps:
-      "Des intervenants qui changent, des sessions courtes. Chaque session garde son rapport nominatif.",
-    modules: "Émargement, documents, communication",
-  },
-];
-
-/* Boutons: memes dimensions et rayon que la page de connexion. */
-const BOUTON_PRINCIPAL =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#00A3E0] px-6 text-[14px] font-bold text-white transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-[#0092c9] focus-visible:ring-3 focus-visible:ring-[#00A3E0]/30 focus-visible:outline-none active:translate-y-px";
-const LIEN_SECONDAIRE =
-  "group inline-flex h-12 items-center gap-1.5 rounded-lg px-3 text-[14px] font-bold text-[#1E293B] transition-colors hover:text-[#00A3E0] focus-visible:ring-3 focus-visible:ring-[#00A3E0]/30 focus-visible:outline-none";
-const FLECHE_LIEN =
-  "size-4 transition-transform duration-200 group-hover:translate-x-0.5";
-
-/* Rang dans une cascade d'entree ou de reveal (voir globals.css). */
-const cascade = (index: number) => ({ "--i": index }) as CSSProperties;
-
-export default function PresentationPage() {
+export default function PagePresentation() {
   return (
-    <div className="min-h-[100dvh] bg-[#F1F5F9] font-sans text-[#1E293B]">
-      <LandingNav />
+    <div
+      className={`max-w-full overflow-x-hidden bg-white font-[family-name:var(--font-manrope)] ${ENCRE} antialiased`}
+    >
+      <EnTeteLanding />
 
-      <main id="contenu" className="mx-auto max-w-[1448px] px-4 md:px-6">
-        {/* Hero: le titre seul sur le fond, puis une photo plein cadre.
-            Entree en cascade au chargement: titre, texte, boutons, photo. */}
-        <section className="pt-16 md:pt-24 lg:pt-28">
-          <h1
-            className="landing-enter font-heading mx-auto max-w-[15ch] text-center text-[42px] leading-[1.02] font-bold tracking-[-0.02em] text-balance text-[#1E293B] md:text-[64px] lg:text-[80px]"
-            style={cascade(0)}
-          >
-            Toute la vie de l&apos;école, dans un seul outil.
-          </h1>
-          <p
-            className="landing-enter mx-auto mt-6 max-w-[40ch] text-center text-[17px] leading-relaxed font-medium text-[#6b7a90] md:text-[20px]"
-            style={cascade(1)}
-          >
-            Scolarité, pédagogie, alternance et présences. Chaque profil
-            trouve ce qui le concerne, rien d&apos;autre.
-          </p>
-          <div
-            className="landing-enter mt-8 flex flex-wrap items-center justify-center gap-3 md:mt-10"
-            style={cascade(2)}
-          >
-            <Link href="/auth/login" className={BOUTON_PRINCIPAL}>
-              Se connecter
-            </Link>
-            <Link href="#modules" className={LIEN_SECONDAIRE}>
-              Voir les modules
-              <ArrowRight className={FLECHE_LIEN} aria-hidden="true" />
-            </Link>
+      {/* Hero: photo du hall en fond, voile degrade pour garder le texte
+          lisible a gauche. Sous 1100px le voile devient uniforme. */}
+      <section
+        id="haut"
+        className="relative overflow-hidden border-b border-[#E1E8F2] bg-[#F7FAFD]"
+      >
+        <div className="absolute inset-0">
+          <Image
+            src="/landing/hall.jpg"
+            alt="Élèves dans le hall d'un établissement"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[72%_30%]"
+          />
+          <div id="hero-scrim" className="absolute inset-0" />
+        </div>
+
+        <div className="relative mx-auto flex max-w-[1400px] flex-wrap items-center gap-8 px-5 pt-14 pb-16 sm:gap-12 sm:px-8 sm:pt-[76px] sm:pb-[84px]">
+          <div id="hero-copy" className="min-w-0 flex-1 basis-[440px]">
+            <h1 className="m-0 mb-[22px] max-w-[15em] text-[clamp(38px,4.6vw,62px)] leading-[1.06] font-extrabold tracking-[-0.03em]">
+              Toute la vie de votre établissement, dans un seul outil
+            </h1>
+            <p className="m-0 mb-[34px] max-w-[30em] text-[19px] leading-[1.55] text-pretty text-[#3E4E68]">
+              Planning, notes, émargement, alternance, communication. Chaque
+              utilisateur accède uniquement à ce qui le concerne.
+            </p>
+            <div className="flex flex-wrap gap-3.5">
+              <Link
+                href="#demo"
+                className="flex min-h-13 items-center gap-2.5 rounded-lg bg-[#1A5FD0] px-[26px] text-[16px] font-semibold text-white transition-colors hover:bg-[#14479E]"
+              >
+                Demander une démo <span aria-hidden="true">→</span>
+              </Link>
+              <Link
+                href="/auth/login"
+                className="flex min-h-13 items-center rounded-lg border border-[#C9D6E8] bg-white px-[26px] text-[16px] font-semibold text-[#1A5FD0] transition-colors hover:border-[#1A5FD0]"
+              >
+                Se connecter
+              </Link>
+            </div>
           </div>
 
-          <div className="landing-enter-media relative mt-12 aspect-[4/5] overflow-hidden rounded-[28px] bg-[#0F172A] sm:aspect-[4/3] md:mt-16 lg:aspect-[16/8]">
-            <Image
-              src="/landing/hall.jpg"
-              alt="Trois étudiants traversent le hall d'une école, l'un consulte son téléphone"
-              fill
-              priority
-              sizes="(max-width: 1448px) 100vw, 1400px"
-              className="object-cover object-[50%_42%]"
-            />
+          {/* Capture reelle du tableau de bord eleve (compte de demonstration),
+              prise sur l'application: c'est l'ecran que decrit le titre. */}
+          <div id="hero-visual" className="min-w-0 flex-1 basis-[520px]">
+            <figure className="m-0 overflow-hidden rounded-lg border border-[#E1E8F2] bg-white shadow-[0_18px_40px_rgba(15,35,64,0.10)]">
+              <Image
+                src="/landing/tableau-de-bord-eleve.png"
+                alt="Tableau de bord d'un élève : moyenne générale, dernières actualités, documents récents et contacts du campus"
+                width={2880}
+                height={1560}
+                priority
+                sizes="(max-width: 900px) 100vw, 52vw"
+                className="block h-auto w-full"
+              />
+              <figcaption className="border-t border-[#EDF2F8] px-5 py-4 text-[14px] text-[#5A6B85]">
+                Le tableau de bord n&apos;affiche que les modules autorisés pour
+                le profil connecté.
+              </figcaption>
+            </figure>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Chiffres: quatre nombres, typographie seule. Le compteur est anime
-            par le scroll (globals.css), la valeur reelle reste dans le DOM. */}
-        <Reveal className="py-20 md:py-28">
-          <dl className="mx-auto grid max-w-[1100px] grid-cols-2 gap-y-12 text-center md:grid-cols-4">
-            {PORTEE.map((item) => (
-              <div key={item.libelle}>
-                <dd
-                  className="landing-count font-heading relative text-[44px] leading-none font-bold tracking-[-0.02em] text-[#1E293B] tabular-nums md:text-[80px]"
-                  style={{ "--n": item.valeur } as CSSProperties}
-                >
-                  <span className="landing-count-value">{item.valeur}</span>
-                </dd>
-                <dt className="mt-3 text-[13px] font-semibold text-[#6b7a90] md:text-[16px]">
-                  {item.libelle}
-                </dt>
+      {/* Les six roles, un ecran du produit par onglet. */}
+      <Reveal
+        as="div"
+        id="acteurs"
+        className="border-b border-[#E1E8F2] bg-[#F7FAFD]"
+      >
+        <div className={SECTION}>
+          <div className="mb-7 flex flex-wrap items-baseline justify-between gap-6">
+            <h2 className={`${TITRE_SECTION} flex-1 basis-[420px]`}>
+              Une plateforme pensée pour tous les acteurs
+            </h2>
+            <p className="m-0 text-[15px] text-[#3E4E68]">
+              Un seul outil, des accès{" "}
+              <strong className="font-bold text-[#0F2340]">
+                adaptés à chaque rôle
+              </strong>
+              .
+            </p>
+          </div>
+          <EcransRoles />
+        </div>
+      </Reveal>
+
+      <Reveal as="div" id="etablissements" className="border-b border-[#E1E8F2]">
+        <div className={SECTION}>
+          <div className="mb-[34px] flex flex-wrap items-baseline justify-between gap-7">
+            <h2 className={`${TITRE_SECTION} max-w-[22em] flex-1 basis-[420px]`}>
+              Pour quels établissements
+            </h2>
+            <p className="m-0 max-w-[32em] flex-1 basis-[300px] text-[15px] text-[#3E4E68]">
+              Les rôles et les modules s&apos;activent selon votre organisation,
+              sans développement spécifique.
+            </p>
+          </div>
+          <div className="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))]">
+            {PUBLICS.map((sujet) => (
+              <div
+                key={sujet.num}
+                className="relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-lg border border-[#E1E8F2] bg-white px-6 pt-[22px] pb-6 transition-[border-color,box-shadow,transform] duration-250 hover:-translate-y-0.5 hover:border-[#C9D6E8] hover:shadow-[0_10px_24px_rgba(15,35,64,0.06)]"
+              >
+                <span className="absolute top-4 right-5 text-[13px] font-bold tabular-nums text-[#C9D6E8]">
+                  {sujet.num}
+                </span>
+                <span className="pr-9 text-[18px] font-bold tracking-[-0.01em]">
+                  {sujet.nom}
+                </span>
+                <span className="text-[14px] leading-[1.5] text-[#3E4E68]">
+                  {sujet.texte}
+                </span>
+                <span className="flex flex-col gap-[7px] border-t border-[#EDF2F8] pt-1.5">
+                  {sujet.points.map((point) => (
+                    <span key={point} className={PUCE}>
+                      <span aria-hidden="true" className={POINT} />
+                      {point}
+                    </span>
+                  ))}
+                </span>
               </div>
             ))}
-          </dl>
-        </Reveal>
-
-        {/* Emargement: carte sombre, texte a gauche, apercu du module a droite
-            (QR reel et rapport de session, composes depuis les ecrans du
-            dashboard). Les etapes apparaissent dans l'ordre du deroulement. */}
-        <Reveal
-          id="emargement"
-          className="grid scroll-mt-28 overflow-hidden rounded-[28px] bg-[#0F172A] lg:grid-cols-2"
-        >
-          <div className="flex flex-col justify-center p-8 md:p-12 lg:p-16">
-            <h2 className="font-heading text-[34px] leading-[1.05] font-bold tracking-[-0.02em] text-balance text-white md:text-[48px]">
-              L&apos;appel prend le temps d&apos;un scan.
-            </h2>
-            <p className="mt-5 max-w-[38ch] text-[16px] leading-relaxed text-slate-400 md:text-[17px]">
-              Plus de feuille qui circule. La présence est enregistrée à la
-              seconde du scan.
-            </p>
-            <ol className="mt-10 border-t border-white/10">
-              {ETAPES_EMARGEMENT.map((etape, index) => (
-                <Reveal
-                  as="li"
-                  key={etape.titre}
-                  index={index + 1}
-                  className="grid grid-cols-[48px_1fr] gap-4 border-b border-white/10 py-5"
-                >
-                  <span className="font-heading pt-0.5 text-[15px] font-bold text-[#00A3E0] tabular-nums">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <p className="text-[16px] font-semibold text-white">
-                      {etape.titre}
-                    </p>
-                    <p className="mt-1 max-w-[40ch] text-[14px] leading-relaxed text-slate-400">
-                      {etape.corps}
-                    </p>
-                  </div>
-                </Reveal>
-              ))}
-            </ol>
           </div>
-          <ApercuEmargement />
-        </Reveal>
+        </div>
+      </Reveal>
 
-        {/* Modules: quatre familles sur deux colonnes, les modules en grille
-            avec leur icone du tableau de bord. Le filet passe a l'accent au
-            survol. */}
-        <Reveal id="modules" className="scroll-mt-28 py-24 md:py-32">
-          <div className="max-w-[720px]">
-            <h2 className="font-heading text-[34px] leading-[1.05] font-bold tracking-[-0.02em] text-balance text-[#1E293B] md:text-[52px]">
-              Douze modules, activés selon les droits.
+      <Reveal
+        as="div"
+        id="mise-en-route"
+        className="border-b border-[#E1E8F2] bg-[#F7FAFD]"
+      >
+        <div className={SECTION}>
+          <div className="mb-[34px] flex flex-wrap items-baseline justify-between gap-7">
+            <h2 className={`${TITRE_SECTION} max-w-[22em] flex-1 basis-[420px]`}>
+              Mise en route en trois semaines
             </h2>
-            <p className="mt-5 max-w-[40ch] text-[16px] leading-relaxed font-medium text-[#6b7a90] md:text-[18px]">
-              Un seul compte. Le tableau de bord n&apos;affiche que ce qui est
-              autorisé.
+            <p className="m-0 max-w-[32em] flex-1 basis-[300px] text-[15px] text-[#3E4E68]">
+              Reprise de vos fichiers existants, puis accompagnement de vos
+              équipes jusqu&apos;à la première rentrée.
             </p>
           </div>
-          <div className="mt-14 grid gap-x-12 gap-y-14 md:mt-20 md:grid-cols-2 lg:gap-x-16">
-            {FAMILLES_MODULES.map((famille, index) => (
-              <Reveal
-                key={famille.titre}
-                index={index}
-                className="border-t border-[#CBD5E1] pt-6 transition-colors duration-300 hover:border-[#00A3E0]"
+          <div className="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))]">
+            {ETAPES.map((etape) => (
+              <div
+                key={etape.quand}
+                className="min-w-0 rounded-lg border border-[#E1E8F2] bg-white px-6 pt-[22px] pb-6"
               >
-                <h3 className="font-heading text-[24px] leading-tight font-bold tracking-tight text-[#1E293B]">
-                  {famille.titre}
-                </h3>
-                <p className="mt-1.5 text-[15px] text-[#6b7a90]">
-                  {famille.resume}
-                </p>
-                <ul className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5">
-                  {famille.modules.map((module) => {
-                    const Icone = module.icone;
-                    return (
-                      <li
-                        key={module.nom}
-                        className="flex items-center gap-3 text-[15px] font-semibold text-[#1E293B]"
-                      >
-                        <Icone
-                          className="size-5 shrink-0 text-[#00A3E0]"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                        {module.nom}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </Reveal>
-            ))}
-          </div>
-        </Reveal>
-
-        {/* Profils: carte blanche. Le visiteur choisit un profil et voit le
-            menu reel du tableau de bord. Les trois garanties en pied. */}
-        <Reveal
-          id="profils"
-          className="scroll-mt-28 rounded-[28px] border border-[#E2E8F0] bg-white p-8 md:p-12 lg:p-16"
-        >
-          <ApercuProfils />
-          <dl className="mt-12 grid gap-8 border-t border-[#E2E8F0] pt-8 md:mt-16 md:grid-cols-3 md:pt-10">
-            {GARANTIES.map((garantie, index) => (
-              <Reveal key={garantie.titre} index={index}>
-                <dt className="text-[15px] font-semibold text-[#1E293B]">
-                  {garantie.titre}
-                </dt>
-                <dd className="mt-1 max-w-[30ch] text-[14px] leading-relaxed text-[#6b7a90]">
-                  {garantie.corps}
-                </dd>
-              </Reveal>
-            ))}
-          </dl>
-        </Reveal>
-
-        {/* Etablissements: trois cas d'usage en lignes, le nom en grand a
-            gauche, l'usage et les modules concernes a droite. */}
-        <Reveal id="etablissements" className="scroll-mt-28 py-24 md:py-32">
-          <div className="max-w-[720px]">
-            <h2 className="font-heading text-[34px] leading-[1.05] font-bold tracking-[-0.02em] text-balance text-[#1E293B] md:text-[52px]">
-              Pensé pour les établissements qui forment.
-            </h2>
-            <p className="mt-5 max-w-[40ch] text-[16px] leading-relaxed font-medium text-[#6b7a90] md:text-[18px]">
-              Les mêmes modules, activés selon la structure. Rien à installer.
-            </p>
-          </div>
-          <div className="mt-14 border-t border-[#CBD5E1] md:mt-20">
-            {ETABLISSEMENTS.map((etablissement, index) => (
-              <Reveal
-                key={etablissement.nom}
-                index={index}
-                className="grid gap-4 border-b border-[#CBD5E1] py-8 md:grid-cols-[5fr_7fr] md:gap-12 md:py-10"
-              >
-                <h3 className="font-heading max-w-[16ch] text-[24px] leading-[1.1] font-bold tracking-tight text-balance text-[#1E293B] md:text-[30px]">
-                  {etablissement.nom}
-                </h3>
-                <div>
-                  <p className="max-w-[52ch] text-[16px] leading-relaxed text-[#1E293B] md:text-[17px]">
-                    {etablissement.corps}
-                  </p>
-                  <p className="mt-3 text-[14px] font-semibold text-[#6b7a90]">
-                    {etablissement.modules}
-                  </p>
+                <div className="mb-2.5 text-[13px] font-bold text-[#1A5FD0]">
+                  {etape.quand}
                 </div>
-              </Reveal>
+                <div className="mb-2 text-[18px] font-bold tracking-[-0.01em]">
+                  {etape.titre}
+                </div>
+                <div className="mb-3.5 text-[14px] leading-[1.55] text-[#3E4E68]">
+                  {etape.texte}
+                </div>
+                <div className="flex flex-col gap-[7px] border-t border-[#EDF2F8] pt-3">
+                  {etape.points.map((point) => (
+                    <span key={point} className={PUCE}>
+                      <span aria-hidden="true" className={POINT} />
+                      {point}
+                    </span>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
-        </Reveal>
+        </div>
+      </Reveal>
 
-        {/* Appel a l'action final: meme intention et meme libelle qu'en tete. */}
-        <Reveal className="py-12 text-center md:py-20">
-          <h2 className="font-heading mx-auto max-w-[18ch] text-[34px] leading-[1.05] font-bold tracking-[-0.02em] text-balance text-[#1E293B] md:text-[52px]">
-            Connectez-vous avec votre compte établissement.
-          </h2>
-          <p className="mx-auto mt-5 max-w-[42ch] text-[16px] leading-relaxed font-medium text-[#6b7a90] md:text-[18px]">
-            Le tableau de bord se charge avec les modules de votre profil.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 md:mt-10">
-            <Link href="/auth/login" className={BOUTON_PRINCIPAL}>
-              Se connecter
-            </Link>
-            <Link href="/faq" className={LIEN_SECONDAIRE}>
-              Consulter la FAQ
-              <ArrowRight className={FLECHE_LIEN} aria-hidden="true" />
-            </Link>
+      {/* Bande sombre: preuve de tracabilite a gauche, appel a l'action a
+          droite. Seule rupture de fond de la page. */}
+      <Reveal as="div" id="demo" className="bg-[#0F2340] text-white">
+        <div className="flex flex-wrap">
+          <div className="relative min-h-65 min-w-0 flex-1 basis-[280px] bg-[#132C4E]">
+            <Image
+              src="/landing/emargement.jpg"
+              alt="Un élève pointe sa présence avec son téléphone devant un écran de salle"
+              fill
+              sizes="(max-width: 900px) 100vw, 30vw"
+              className="object-cover object-[50%_55%]"
+            />
           </div>
-        </Reveal>
-      </main>
+          <div className="flex min-w-0 flex-[2] basis-[420px] items-center px-6 py-14 sm:px-10 sm:py-16">
+            <div>
+              <h2 className="m-0 mb-4 max-w-[20em] text-[clamp(26px,2.8vw,36px)] leading-[1.14] font-extrabold tracking-[-0.025em] text-white">
+                Chaque écriture est datée, attribuée et exportable
+              </h2>
+              <p className="m-0 max-w-[34em] text-[16px] leading-[1.6] text-[#C3D2E8]">
+                Notes, assiduité, conventions et accès aux comptes. Hébergement
+                en France, exports disponibles à tout moment pour un audit ou un
+                financeur.
+              </p>
+            </div>
+          </div>
+          <div className="flex min-w-0 flex-1 basis-[340px] flex-wrap items-center justify-between gap-x-8 gap-y-6 bg-[#0B1B31] px-6 py-12 sm:px-10 sm:py-14">
+            <div className="min-w-0 flex-1 basis-[280px]">
+              <div className="max-w-[18em] text-[clamp(22px,2.2vw,27px)] leading-[1.2] font-extrabold tracking-[-0.02em]">
+                Prêt à simplifier la gestion de votre établissement ?
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="mailto:contact@esieetoutcommence.fr?subject=Demande%20de%20d%C3%A9mo"
+                className="flex min-h-12 items-center gap-2.5 rounded-lg bg-[#1A5FD0] px-[22px] text-[15px] font-semibold text-white transition-colors hover:bg-[#3C7BE6]"
+              >
+                Demander une démo <span aria-hidden="true">→</span>
+              </Link>
+              <Link
+                href="#faq"
+                className="flex min-h-12 items-center rounded-lg border border-[#35507B] px-[22px] text-[15px] font-semibold text-white transition-colors hover:border-[#7C9AC8] hover:bg-[#132C4E]"
+              >
+                Consulter la FAQ
+              </Link>
+            </div>
+          </div>
+        </div>
+      </Reveal>
 
-      <footer className="mx-auto flex max-w-[1448px] flex-col gap-2 border-t border-[#E2E8F0] px-6 py-8 text-[13px] font-medium text-[#6b7a90] md:flex-row md:items-center md:justify-between md:px-8">
-        <p className="font-heading flex min-h-11 items-center font-bold text-[#1E293B]">
-          EsieeToutCommence
-        </p>
-        <nav className="flex flex-wrap items-center gap-x-6">
-          <Link
-            href="/faq"
-            className="inline-flex min-h-11 items-center transition-colors hover:text-[#1E293B]"
-          >
-            FAQ
-          </Link>
-          <Link
-            href="/auth/login"
-            className="inline-flex min-h-11 items-center transition-colors hover:text-[#1E293B]"
-          >
-            Connexion
-          </Link>
-        </nav>
+      <Reveal as="div" id="faq">
+        <div className="mx-auto max-w-[960px] px-5 py-16 sm:px-8 sm:py-[76px]">
+          <h2 className={`${TITRE_SECTION} mb-8`}>Questions fréquentes</h2>
+          <FaqLanding />
+        </div>
+      </Reveal>
+
+      <footer className="border-t border-[#E1E8F2] bg-[#F7FAFD]">
+        <div className="mx-auto grid max-w-[1400px] gap-9 px-5 pt-14 pb-7 sm:px-8 [grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))]">
+          <div>
+            <div className="mb-3 text-[18px] font-extrabold tracking-[-0.02em]">
+              Esiee<span className="text-[#1A5FD0]">ToutCommence</span>
+            </div>
+            <p className="m-0 mb-3.5 max-w-[26em] text-[14px] leading-[1.6] text-[#3E4E68]">
+              Plateforme de gestion scolaire pour l&apos;enseignement supérieur
+              et les centres de formation.
+            </p>
+            <p className="m-0 text-[14px] leading-[1.6] text-[#3E4E68]">
+              contact@esieetoutcommence.fr
+              <br />
+              01 84 00 00 00
+            </p>
+          </div>
+          {COLONNES_PIED.map((colonne) => (
+            <div key={colonne.titre}>
+              <div className="mb-2 text-[13px] text-[#5A6B85]">
+                {colonne.titre}
+              </div>
+              <div className="flex flex-col">
+                {colonne.liens.map((lien) => (
+                  <Link
+                    key={lien.label}
+                    href={lien.href}
+                    className="flex min-h-11 items-center text-[15px] text-[#0F2340] transition-colors hover:text-[#1A5FD0]"
+                  >
+                    {lien.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mx-auto flex max-w-[1400px] flex-wrap justify-between gap-6 border-t border-[#E1E8F2] px-5 pt-4.5 pb-10 sm:px-8">
+          <span className="text-[13px] text-[#5A6B85]">
+            2026 EsieeToutCommence
+          </span>
+          <span className="text-[13px] text-[#5A6B85]">
+            Hébergement en France, données scolaires conservées en Union
+            européenne
+          </span>
+        </div>
       </footer>
     </div>
   );

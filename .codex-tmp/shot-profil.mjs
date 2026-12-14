@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const browser = await chromium.launch({ executablePath: process.env.ETC_SHOT_CHROME });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await page.goto('http://localhost:3477/presentation', { waitUntil: 'load' });
+await page.locator('#profils').scrollIntoViewIfNeeded();
+await page.waitForTimeout(600);
+await page.getByRole('tab', { name: 'Tuteur professionnel' }).click();
+await page.waitForTimeout(900);
+await page.screenshot({ path: '/tmp/etc-desktop-profil-tuteur.png' });
+await browser.close();

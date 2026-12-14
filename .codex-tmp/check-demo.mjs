@@ -1,0 +1,15 @@
+import { chromium } from "playwright";
+const exe = "/Users/mateisbourlet/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
+const browser = await chromium.launch({ executablePath: exe });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+const echecs = [];
+page.on("response", (r) => { if (r.status() >= 400) echecs.push(r.status() + " " + r.url()); });
+await page.goto("http://localhost:3477/presentation", { waitUntil: "networkidle" });
+await page.addStyleTag({ content: "nextjs-portal,[data-next-badge-root]{display:none!important}" });
+const info = await page.evaluate(() => [...document.querySelectorAll("img")].map(i => ({ alt: i.alt.slice(0,40), w: i.naturalWidth, h: i.naturalHeight, src: i.currentSrc.slice(0,90) })));
+console.log(JSON.stringify(info, null, 1));
+console.log("echecs reseau:", echecs);
+await page.locator("#demo").scrollIntoViewIfNeeded();
+await page.waitForTimeout(900);
+await page.locator("#demo").screenshot({ path: ".codex-tmp/land-demo.png" });
+await browser.close();

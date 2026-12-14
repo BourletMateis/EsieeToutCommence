@@ -1,0 +1,15 @@
+import { chromium } from "playwright";
+const exe = "/Users/mateisbourlet/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing";
+const browser = await chromium.launch({ executablePath: exe });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const erreurs = [];
+page.on("pageerror", (e) => erreurs.push(String(e).slice(0, 160)));
+page.on("console", (m) => { if (m.type() === "error") erreurs.push("console: " + m.text().slice(0, 160)); });
+await page.goto("http://localhost:3477/presentation", { waitUntil: "networkidle" });
+const lien = page.getByRole("link", { name: /Toutes ses fonctionnalités/ });
+console.log("href:", await lien.getAttribute("href"));
+await lien.click();
+await page.waitForTimeout(2500);
+console.log("url apres clic:", page.url());
+console.log("erreurs:", erreurs.slice(0, 5));
+await browser.close();

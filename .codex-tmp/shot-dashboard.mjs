@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const browser = await chromium.launch({ executablePath: process.env.ETC_SHOT_CHROME });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+await page.goto('http://localhost:3477/auth/login', { waitUntil: 'load' });
+await page.getByRole('button', { name: process.env.ETC_ROLE || 'Prof' }).click();
+await page.waitForURL('**/dashboard**', { timeout: 20000 });
+await page.waitForTimeout(2500);
+console.log('url', page.url());
+await page.screenshot({ path: process.env.ETC_OUT || '/tmp/etc-dashboard.png' });
+await browser.close();
